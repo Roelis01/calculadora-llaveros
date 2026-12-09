@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Calculadora — Llaveros 3D (PWA)</title>
+  <title>Calculadora — Llaveros 3D</title>
   <meta name="theme-color" content="#071023">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <style>
     :root{--bg:#071023;--card:#0b1624;--muted:#9fb0c8;--accent:#06b6d4;--text:#e6eef8}
-    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;color:var(--text);background:linear-gradient(180deg,#020617 0%,#071026 60%);} 
+    html{background:#071026}
+    html,body{min-height:100%;margin:0;background-attachment:fixed;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;color:var(--text);background:linear-gradient(180deg,#020617 0%,#071026 60%);} 
     .wrap{max-width:1100px;margin:28px auto;padding:20px}
     header{display:flex;align-items:center;justify-content:space-between;gap:12px}
     h1{font-size:1.25rem;margin:0}
@@ -17,9 +20,11 @@
     @media (max-width:880px){.grid{grid-template-columns:1fr;}}
     .card{background:linear-gradient(180deg,var(--card),#041022);border:1px solid rgba(255,255,255,0.03);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
     label{display:block;font-size:0.9rem;margin-bottom:6px;color:#cfe8f5}
-    input[type=number], input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text);box-sizing:border-box}
-    .row{display:flex;gap:10px}
-    .row .col{flex:1}
+    input[type=number], input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:rgba(255,255,255,0.02);color:var(--text);box-sizing:border-box;font:inherit;font-size:1rem}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .row .col{flex:1 1 140px;display:flex;flex-direction:column;justify-content:flex-end}
+    fieldset{border:none;padding:0;margin:14px 0 0}
+    legend{padding:0;margin-bottom:8px;font-size:0.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
     .small{font-size:0.82rem;color:var(--muted)}
     .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
     button{background:var(--accent);color:#012;border:none;padding:10px 12px;border-radius:10px;font-weight:600;cursor:pointer}
@@ -37,8 +42,8 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>Calculadora — Llaveros 3D (PWA)</h1>
-        <p class="lead">Instalable en Android: sube a GitHub Pages (HTTPS) y añade a pantalla. Incluye export CSV y modo offline.</p>
+        <h1>Calculadora — Llaveros 3D</h1>
+        <p class="lead">Calcula el costo y el precio de venta de tus llaveros impresos en 3D. Funciona sin conexión y se puede instalar en el celular.</p>
       </div>
       <div>
         <button id="btnInstall" class="alt" style="display:none">Instalar app</button>
@@ -49,57 +54,119 @@
       <section class="card" aria-labelledby="inputs-title">
         <h2 id="inputs-title" style="font-size:1rem;margin-bottom:8px">Entradas — parámetros</h2>
 
-        <div>
-          <label>Precio filamento (MXN / kg)</label>
-          <input id="precioFilamento" type="number" step="0.01" value="890" required>
-        </div>
-
-        <div class="row" style="margin-top:10px">
-          <div class="col">
-            <label>Peso por llavero (g)</label>
-            <input id="pesoLlaveros" type="number" step="0.1" value="10" required>
-          </div>
-          <div class="col">
-            <label>Desperdicio (%)</label>
-            <input id="desperdicio" type="number" step="0.1" value="5">
-          </div>
-        </div>
-
-        <div style="margin-top:10px">
-          <label>Potencia (W) / Tiempo (h) / Tarifa (MXN/kWh)</label>
+        <fieldset>
+          <legend>Material</legend>
           <div class="row">
-            <input id="potencia" type="number" step="1" value="225" style="flex:0 0 120px">
-            <input id="tiempoImpresion" type="number" step="0.01" value="1" style="flex:0 0 120px">
-            <input id="tarifa" type="number" step="0.01" value="1.2" style="flex:1">
+            <div class="col">
+              <label for="precioFilamento">Precio filamento (MXN/kg)</label>
+              <input id="precioFilamento" type="number" step="0.01" min="0" value="890">
+            </div>
+            <div class="col">
+              <label for="pesoLlaveros">Peso por llavero (g)</label>
+              <input id="pesoLlaveros" type="number" step="0.1" min="0" value="10">
+            </div>
+            <div class="col">
+              <label for="desperdicio">Desperdicio (%)</label>
+              <input id="desperdicio" type="number" step="0.1" min="0" value="5">
+            </div>
           </div>
-        </div>
+        </fieldset>
 
-        <div style="margin-top:10px" class="row">
-          <input id="costoImpresora" type="number" value="8000" placeholder="Costo impresora (MXN)">
-          <input id="vidaUtil" type="number" value="2500" placeholder="Vida útil (h)">
-        </div>
+        <fieldset>
+          <legend>Energía</legend>
+          <div class="row">
+            <div class="col">
+              <label for="potencia">Potencia (W)</label>
+              <input id="potencia" type="number" step="1" min="0" value="225">
+            </div>
+            <div class="col">
+              <label for="tiempoImpresion">Tiempo de impresión (h)</label>
+              <input id="tiempoImpresion" type="number" step="0.01" min="0" value="1">
+            </div>
+            <div class="col">
+              <label for="tarifa">Tarifa (MXN/kWh)</label>
+              <input id="tarifa" type="number" step="0.01" min="0" value="1.2">
+            </div>
+          </div>
+        </fieldset>
 
-        <div style="margin-top:10px" class="row">
-          <input id="mantMensual" type="number" value="200" placeholder="Mantenimiento mensual (MXN)">
-          <input id="horasMens" type="number" value="100" placeholder="Horas uso mensual">
-        </div>
+        <fieldset>
+          <legend>Impresora</legend>
+          <div class="row">
+            <div class="col">
+              <label for="costoImpresora">Costo impresora (MXN)</label>
+              <input id="costoImpresora" type="number" step="1" min="0" value="8000">
+            </div>
+            <div class="col">
+              <label for="vidaUtil">Vida útil (h)</label>
+              <input id="vidaUtil" type="number" step="1" min="0" value="2500">
+            </div>
+          </div>
+        </fieldset>
 
-        <div style="margin-top:10px" class="row">
-          <input id="costoHora" type="number" value="100" placeholder="Costo hora operador (MXN/h)">
-          <input id="tiempoTotalMin" type="number" value="35" placeholder="Tiempo total (min)">
-        </div>
+        <fieldset>
+          <legend>Mantenimiento</legend>
+          <div class="row">
+            <div class="col">
+              <label for="mantMensual">Mantenimiento mensual (MXN)</label>
+              <input id="mantMensual" type="number" step="0.01" min="0" value="200">
+            </div>
+            <div class="col">
+              <label for="horasMens">Horas de uso al mes</label>
+              <input id="horasMens" type="number" step="1" min="0" value="100">
+            </div>
+          </div>
+        </fieldset>
 
-        <div style="margin-top:10px" class="row">
-          <input id="matPost" type="number" step="0.01" value="5" placeholder="Materiales post (MXN)">
-          <input id="embalaje" type="number" step="0.01" value="3" placeholder="Embalaje (MXN)">
-          <input id="envio" type="number" step="0.01" value="10" placeholder="Envio (MXN)">
-        </div>
+        <fieldset>
+          <legend>Mano de obra</legend>
+          <div class="row">
+            <div class="col">
+              <label for="costoHora">Costo por hora (MXN/h)</label>
+              <input id="costoHora" type="number" step="0.01" min="0" value="100">
+            </div>
+            <div class="col">
+              <label for="tiempoTotalMin">Tiempo de trabajo (min)</label>
+              <input id="tiempoTotalMin" type="number" step="1" min="0" value="35">
+            </div>
+          </div>
+        </fieldset>
 
-        <div style="margin-top:10px" class="row">
-          <input id="margen" type="number" step="0.1" value="20" placeholder="Margen %">
-          <input id="umbral" type="number" value="10" placeholder="Umbral descuento">
-          <input id="pctDescuento" type="number" step="0.1" value="10" placeholder="% Descuento">
-        </div>
+        <fieldset>
+          <legend>Post-proceso y envío</legend>
+          <div class="row">
+            <div class="col">
+              <label for="matPost">Materiales post (MXN)</label>
+              <input id="matPost" type="number" step="0.01" min="0" value="5">
+            </div>
+            <div class="col">
+              <label for="embalaje">Embalaje (MXN)</label>
+              <input id="embalaje" type="number" step="0.01" min="0" value="3">
+            </div>
+            <div class="col">
+              <label for="envio">Envío (MXN)</label>
+              <input id="envio" type="number" step="0.01" min="0" value="10">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Precio y descuento</legend>
+          <div class="row">
+            <div class="col">
+              <label for="margen">Margen (%)</label>
+              <input id="margen" type="number" step="0.1" min="0" value="20">
+            </div>
+            <div class="col">
+              <label for="umbral">Piezas para descuento</label>
+              <input id="umbral" type="number" step="1" min="0" value="10">
+            </div>
+            <div class="col">
+              <label for="pctDescuento">Descuento (%)</label>
+              <input id="pctDescuento" type="number" step="0.1" min="0" value="10">
+            </div>
+          </div>
+        </fieldset>
 
         <div class="actions">
           <button id="btnCalcular" type="button">Calcular</button>
@@ -108,7 +175,7 @@
           <button id="btnReset" type="button" class="alt">Restablecer</button>
         </div>
 
-        <div class="note">Para instalar en Android: sube esta carpeta a GitHub Pages (pasos en README.md). Luego abre la URL en Chrome y selecciona "Agregar a pantalla de inicio".</div>
+        <div class="note">Para instalarla en Android, abre esta página en Chrome y elige "Agregar a pantalla de inicio".</div>
       </section>
 
       <aside class="card">
@@ -126,7 +193,11 @@
           <div class="line big"><div>Precio venta</div><div id="rPrecio">—</div></div>
           <div class="line"><div>Precio con descuento</div><div id="rPrecioDesc">—</div></div>
         </div>
-        <div class="note" style="margin-top:10px">Si quieres, te preparo el ZIP listo para subir a GitHub Pages (ya incluido).</div>
+        <div style="margin-top:12px">
+          <label for="cantidadPedido">Cantidad por pedido (para descuento)</label>
+          <input id="cantidadPedido" type="number" step="1" min="1" value="1">
+        </div>
+        <div class="note">El precio con descuento aplica cuando la cantidad del pedido llega a "Piezas para descuento".</div>
       </aside>
     </main>
   </div>
@@ -139,18 +210,19 @@
 
     // --- Instalación PWA (beforeinstallprompt) ---
     let deferredPrompt = null;
+    const btnInstall = document.getElementById('btnInstall');
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      const btn = document.getElementById('btnInstall');
-      btn.style.display = 'inline-block';
-      btn.addEventListener('click', async () => {
-        btn.style.display = 'none';
-        deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
-        if(choice.outcome === 'accepted') alert('App instalada (o añadida a la pantalla de inicio)');
-        deferredPrompt = null;
-      });
+      btnInstall.style.display = 'inline-block';
+    });
+    btnInstall.addEventListener('click', async () => {
+      if(!deferredPrompt) return;
+      btnInstall.style.display = 'none';
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if(choice.outcome === 'accepted') alert('App instalada (o añadida a la pantalla de inicio)');
+      deferredPrompt = null;
     });
 
     // Utilidades
@@ -158,7 +230,6 @@
 
     function getInputs(){
       const g = id => document.getElementById(id);
-      const cantidadElem = document.getElementById('cantidadPedido');
       return {
         precioFil: Number(g('precioFilamento').value) || 0,
         peso: Number(g('pesoLlaveros').value) || 0,
@@ -178,7 +249,7 @@
         margen: Number(g('margen').value) || 0,
         umbral: Number(g('umbral').value) || 0,
         pctDesc: Number(g('pctDescuento').value) || 0,
-        cantidad: Number(cantidadElem ? cantidadElem.value : 1) || 1
+        cantidad: Number(g('cantidadPedido').value) || 1
       };
     }
 
@@ -239,21 +310,11 @@
     document.getElementById('btnReset').addEventListener('click', ()=>{
       const defaults = {precioFilamento:890,pesoLlaveros:10,desperdicio:5,potencia:225,tiempoImpresion:1,tarifa:1.2,costoImpresora:8000,vidaUtil:2500,mantMensual:200,horasMens:100,costoHora:100,tiempoTotalMin:35,matPost:5,embalaje:3,envio:10,margen:20,umbral:10,pctDescuento:10};
       for(const k in defaults) if(document.getElementById(k)) document.getElementById(k).value = defaults[k];
-      const cp = document.getElementById('cantidadPedido'); if(cp) cp.value = 1;
+      document.getElementById('cantidadPedido').value = 1;
       calcular();
     });
 
-    window.addEventListener('load', ()=>{
-      // insert quantity input in sidebar
-      const sideNote = document.querySelector('aside .note');
-      if(sideNote){
-        const node = document.createElement('div');
-        node.style.marginTop = '12px';
-        node.innerHTML = '<label>Cantidad por pedido (para descuento)</label><input id="cantidadPedido" type="number" value="1" style="width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text)">';
-        sideNote.parentNode.insertBefore(node, sideNote);
-      }
-      calcular();
-    });
+    window.addEventListener('load', calcular);
   </script>
 </body>
 </html>
