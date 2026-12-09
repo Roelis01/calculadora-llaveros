@@ -1,7 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <rect width="100%" height="100%" fill="#071023"/>
-  <g transform="translate(256,180)">
-    <circle cx="0" cy="-10" r="100" fill="#10b981"/>
-    <rect x="-56" y="110" width="112" height="112" rx="24" fill="#06b6d4"/>
+  <defs>
+    <pattern id="ly" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="2" fill="#000" opacity=".18"/></pattern>
+    <linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+    <clipPath id="c"><path d="M196 400V132a12 12 0 0 1 12-12h96a12 12 0 0 1 12 12v268z"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#1c1e21"/>
+  <g clip-path="url(#c)">
+    <rect x="196" y="300" width="120" height="100" fill="#ff6a13"/>
+    <rect x="196" y="236" width="120" height="64" fill="#8b929b"/>
+    <rect x="196" y="220" width="120" height="16" fill="#e5484d"/>
+    <rect x="196" y="120" width="120" height="100" fill="#2fbf71"/>
+    <rect x="196" y="120" width="120" height="280" fill="url(#ly)"/>
+    <rect x="196" y="120" width="120" height="280" fill="url(#sh)"/>
   </g>
+  <rect x="160" y="400" width="192" height="20" rx="4" fill="#b08c55"/>
+  <rect x="160" y="420" width="192" height="8" rx="2" fill="#0d0e10"/>
 </svg>

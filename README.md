@@ -1,36 +1,31 @@
-# Calculadora Llaveros 3D — PWA
+# Calculadora de impresión 3D — PWA
 
-Calcula el costo por unidad y el precio de venta de llaveros impresos en 3D
-(material, energía, amortización, mantenimiento, mano de obra, post-proceso y envío),
-con margen y descuento por volumen. Funciona sin conexión y se puede instalar en Android.
+Precio por pieza a partir de los datos de tu laminador, con material, luz, desgaste,
+mano de obra, riesgo de fallo, comisión y envío. Funciona sin conexión y se puede
+instalar como app en Android.
 
 Funciones:
-- Recalcula al escribir y recuerda los últimos valores usados.
-- Modelos guardados (por ejemplo "Llavero chico", "Llavero con nombre") para cotizar rápido.
-- Varias piezas por impresión: luz, desgaste, mantenimiento y trabajo se reparten entre ellas.
-- Embalaje y envío por pedido, repartidos entre las piezas.
-- Ganancia como recargo sobre el costo o como margen sobre el precio.
-- Aviso si el descuento te deja vendiendo por debajo del costo.
-- Total y ganancia del pedido.
-- Cotización para el cliente: enviar por WhatsApp o copiar.
-- Exportar CSV (se abre en Excel con acentos correctos).
+- Precio en vivo con desglose apilado por capas (material, hardware, envío, mano de obra, luz y desgaste, fallo, comisión, ganancia).
+- Perfiles de impresora (Ender 3 V3 SE, Bambu Lab A1 Combo, Creator 5) y comparación de la misma placa en cada una.
+- Comisión de plataforma, cargo fijo por venta y redondeo de precio.
+- Pedido: piezas del pedido, empaque y envío por pedido (repartido entre las piezas), descuento por volumen.
+- Aviso cuando el descuento deja el precio por debajo del costo.
+- Total del pedido, placas necesarias y tiempo de impresión.
+- Cotización para el cliente por WhatsApp o copiada; desglose interno copiado.
+- Cotizaciones guardadas y cálculo para recuperar la inversión en la impresora.
 
-Los datos se guardan solo en el navegador del dispositivo (localStorage).
+Tus datos se guardan solo en el navegador del dispositivo (localStorage).
 
 Archivos:
 - `index.html` — la aplicación
-- `manifest.json` — datos para instalarla como app
-- `sw.js` — service worker (modo sin conexión)
-- `icons/` — icono en SVG y PNG (192 y 512 px)
+- `manifest.json`, `sw.js` — instalación y modo sin conexión
+- `icons/` — iconos de la app
+- `fonts/` — tipografía Barlow (SIL Open Font License, ver `fonts/OFL.txt`)
 - `Calculadora_Llaveros_PWA.zip` — los mismos archivos en un paquete
 
-Publicar gratis con GitHub Pages:
-1. En el repositorio, ve a `Settings -> Pages`.
-2. Selecciona la rama `main` y la carpeta `/ (root)`.
-3. Espera ~1 minuto y abre `https://<tu-usuario>.github.io/calculadora-llaveros/`.
-4. En Android Chrome: menú -> `Agregar a pantalla de inicio` (o el botón "Instalar app").
+Publicar con GitHub Pages:
+1. En el repositorio, `Settings -> Pages`: rama `main`, carpeta `/ (root)`.
+2. Abre `https://<tu-usuario>.github.io/calculadora-llaveros/`.
+3. En Android Chrome: botón "Instalar app" o menú -> `Instalar app` / `Agregar a pantalla de inicio`.
 
-Notas:
-- El service worker solo funciona bajo HTTPS (GitHub Pages lo hace).
-- PWABuilder puede convertir esa URL en un APK si quieres instalar un archivo .apk.
-- Si cambias archivos, sube el número de `CACHE_NAME` en `sw.js` para que los celulares descarguen la versión nueva.
+Si cambias archivos, sube el número de `CACHE_NAME` en `sw.js` para que los teléfonos descarguen la versión nueva.

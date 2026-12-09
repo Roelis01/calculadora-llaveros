@@ -1,12 +1,17 @@
 // Rutas relativas: funcionan tanto en la raíz como en /calculadora-llaveros/ (GitHub Pages).
-const CACHE_NAME = 'llaveros-cache-v3';
+const CACHE_NAME = 'llaveros-cache-v4';
 const FILES_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './icons/icon.svg',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './fonts/Barlow-400.woff2',
+  './fonts/Barlow-500.woff2',
+  './fonts/Barlow-600.woff2',
+  './fonts/BarlowSemiCondensed-600.woff2',
+  './fonts/BarlowSemiCondensed-700.woff2'
 ];
 
 self.addEventListener('install', (evt) => {
