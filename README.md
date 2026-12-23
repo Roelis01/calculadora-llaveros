@@ -7,6 +7,7 @@ instalar como app en Android.
 Funciones:
 - Precio en vivo con desglose apilado por capas (material, hardware, envío, mano de obra, luz y desgaste, fallo, comisión, ganancia).
 - Perfiles de impresora (Ender 3 V3 SE, Bambu Lab A1 Combo, Creator 5) y comparación de la misma placa en cada una.
+- La mano de obra se cobra tal cual: el porcentaje de ganancia no se le aplica.
 - Comisión de plataforma, cargo fijo por venta y redondeo de precio.
 - Pedido: piezas del pedido, empaque y envío por pedido (repartido entre las piezas), descuento por volumen.
 - Aviso cuando el descuento deja el precio por debajo del costo.

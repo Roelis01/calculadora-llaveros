@@ -1,5 +1,5 @@
 // Rutas relativas: funcionan tanto en la raíz como en /calculadora-llaveros/ (GitHub Pages).
-const CACHE_NAME = 'llaveros-cache-v4';
+const CACHE_NAME = 'llaveros-cache-v5';
 const FILES_TO_CACHE = [
   './',
   './index.html',
