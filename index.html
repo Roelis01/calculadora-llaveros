@@ -242,7 +242,7 @@ const F={
   printer:[['cost','Precio','$',''],['life','Vida útil','','h'],['maint','Refacciones','','%'],['salv','Reventa','','%']],
   energy:[['roll','Precio del rollo','$',''],['rollg','Gramos por rollo','','g'],['kwh','Tarifa de luz','$','/kWh'],['watts','Consumo promedio','','W']]
 };
-const H={g:'Toda la cama, con soportes y purga.',hw:'Argolla, bolsita, tarjeta.',prep:'Por placa: laminar, quitar soportes, armar, empacar.',fail:'Solo sobre material, luz y desgaste.',markup:'',comm:'Mercado Libre, Etsy… se suma al precio.',fee:'Si la plataforma cobra un fijo por unidad.',kwh:'CFE Tarifa 1, bloque excedente. Revisa tu recibo.',maint:'Del precio, en boquillas, correas, PEI.',salv:'Lo que recuperas al venderla.',life:'Horas antes de un mantenimiento mayor.',
+const H={g:'Toda la cama, con soportes y purga.',hw:'Argolla, bolsita, tarjeta.',prep:'Por placa: laminar, armar, empacar. Se cobra tal cual, sin ganancia encima.',fail:'Solo sobre material, luz y desgaste.',markup:'',comm:'Mercado Libre, Etsy… se suma al precio.',fee:'Si la plataforma cobra un fijo por unidad.',kwh:'CFE Tarifa 1, bloque excedente. Revisa tu recibo.',maint:'Del precio, en boquillas, correas, PEI.',salv:'Lo que recuperas al venderla.',life:'Horas antes de un mantenimiento mayor.',
   oq:'Vacío = las piezas de la placa.',ship:'Se cobra una vez y se reparte entre las piezas.',dmin:'0 = siempre.',disc:''};
 const LAYERS=[['Material','#ff6a13'],['Hardware','#ffb000'],['Empaque y envío','#a777e3'],['Mano de obra','#4c8df0'],['Luz y desgaste','#8b929b'],['Riesgo de fallo','#e5484d'],['Comisión','#e6dfcc'],['Ganancia','#2fbf71']];
 const $=id=>document.getElementById(id);
@@ -266,7 +266,8 @@ function calc(s){
   const cost=mat+elec+mach+labor+hw+fail;          // costo de la placa
   const shipU=n(s.ship)/oq;                         // empaque y envío repartido entre el pedido
   const cu=cost/q+shipU;
-  const base=cu*(1+n(s.markup)/100);
+  const laborU=labor/q;                             // la mano de obra se cobra tal cual, sin ganancia encima
+  const base=(cu-laborU)*(1+n(s.markup)/100)+laborU;
   const c=Math.min(n(s.comm),90)/100,fee=n(s.fee);
   const list=(base+fee)/(1-c),st=n(s.round);
   const up=v=>st?Math.ceil(v/st-1e-9)*st:v;
@@ -298,7 +299,7 @@ function update(){
   $('pnote').hidden=!(p&&p.note);if(p&&p.note)$('pnote').textContent=p.note;
   $('rate').textContent=fmt(r.rate)+' por hora';
   $('cpg').textContent=fmt(r.cpg)+' por gramo';
-  $('h-markup').textContent=`Equivale a ${pc(n(S.markup)/(100+n(S.markup)))} del precio antes de comisión.`;
+  $('h-markup').textContent=`No se aplica a tu mano de obra. Equivale a ${pc(r.base>0?(r.base-r.cu)/r.base:0)} del precio antes de comisión.`;
   $('f-oq').placeholder=String(q);
   $('h-disc').textContent=r.dp>0?(r.d>0?`Aplicado: el pedido tiene ${r.oq} ${pz(r.oq)}.`:`No aplica: el pedido tiene ${r.oq} ${pz(r.oq)}.`):'Por volumen; se resta del precio.';
   $('h-ship').textContent=n(S.ship)>0?`${fmt(r.shipU)} por pieza en este pedido.`:H.ship;
@@ -370,7 +371,15 @@ function quote(){
 }
 
 function bind(){
-  document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;S[k]=e.target.value;update()});
+  const numeric=el=>el.matches&&el.matches('input[data-k]')&&el.dataset.k!=='job';
+  document.addEventListener('input',e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;
+    if(numeric(el)&&/^0+\d/.test(el.value))el.value=el.value.replace(/^0+(?=\d)/,''); // 05 -> 5
+    S[k]=el.value;update()});
+  // Al tocar un campo en 0 se vacía para escribir directo; si se deja vacío, vuelve su valor
+  document.addEventListener('focusin',e=>{const el=e.target;if(numeric(el)&&/^0+([.,]0*)?$/.test(el.value.trim()))el.value=''});
+  document.addEventListener('focusout',e=>{const el=e.target;if(!numeric(el)||el.value.trim()!=='')return;
+    const k=el.dataset.k;if(['oq','rollg','life'].includes(k))return;
+    S[k]=el.value=k==='qty'?'1':'0';update()});
   $('prof').addEventListener('click',e=>{const k=e.target.dataset.p;if(!k)return;S.profile=k;PK.forEach(f=>S[f]=String(P[k][f]));fill();update()});
   $('reset').onclick=()=>{const prev={...S};S={...DEF};fill();update();toast('Se restauraron los valores por defecto.',()=>{S=prev;fill();update()})};
   $('c-wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(quote()),'_blank','noopener');
