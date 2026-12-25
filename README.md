@@ -12,7 +12,8 @@ Funciones:
 - Pedido: piezas del pedido, empaque y envío por pedido (repartido entre las piezas), descuento por volumen.
 - Aviso cuando el descuento deja el precio por debajo del costo.
 - Total del pedido, placas necesarias y tiempo de impresión.
-- Cotización para el cliente por WhatsApp o copiada; desglose interno copiado.
+- Cotización para el cliente por WhatsApp o copiada, con vista previa: negocio, cliente, anticipo, fecha de entrega y vigencia (todo opcional).
+- Desglose interno copiado.
 - Cotizaciones guardadas y cálculo para recuperar la inversión en la impresora.
 
 Tus datos se guardan solo en el navegador del dispositivo (localStorage).
