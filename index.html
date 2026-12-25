@@ -54,6 +54,10 @@ h2{font-size:20px;margin:0 0 12px;line-height:1.2}
 .in select option{background:var(--field);color:var(--ink)}
 .f small,.note{font-size:13px;color:var(--mut);line-height:1.35}
 .job{margin-bottom:14px}
+.msg{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.msg .l{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+#msg{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);border:1px solid var(--line);border-radius:4px 12px 12px 12px;padding:12px 14px;font-size:15px;line-height:1.45;max-width:30em;font-variant-numeric:tabular-nums}
+.in input[type=date]{min-height:24px;-webkit-appearance:none;appearance:none;text-align:left}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .seg button{min-height:44px}
 button{font:600 15px Barlow,sans-serif;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--field);color:var(--ink);padding:0 14px;min-height:40px;cursor:pointer}
@@ -149,6 +153,12 @@ footer{padding-bottom:40px;color:var(--mut);font-size:13px}
       <div class="fs" id="g-order"></div>
     </section>
     <section class="card wide">
+      <h2>Cotización para el cliente</h2>
+      <div class="fs" id="g-quote"></div>
+      <p class="note" style="margin:10px 0 0">Todo es opcional: lo que dejes vacío o en 0 no aparece en el mensaje.</p>
+      <div class="msg"><span class="l">Así le llega al cliente</span><div id="msg"></div></div>
+    </section>
+    <section class="card wide">
       <h2>Impresora</h2>
       <div class="seg" id="prof" role="group" aria-label="Perfil de impresora"></div>
       <div class="fs" id="g-printer"></div>
@@ -232,18 +242,21 @@ const P={
   flashforgeCreator5:{label:'Creator 5',cost:15000,life:4000,maint:10,salv:25,watts:250,note:'Creator 5: el precio es el que pagarás; vida útil, refacciones, reventa y consumo (250 W) son supuestos, nadie ha medido su promedio. Ajústalos con tu experiencia.'}
 };
 const PK=['cost','life','maint','salv','watts'];
-const DEF={job:'',qty:'1',h:'1',m:'0',g:'10',hw:'0',wage:'60',prep:'0',fail:'10',markup:'100',comm:'0',fee:'0',round:'0',oq:'',ship:'0',dmin:'0',disc:'0',roll:'400',rollg:'1000',kwh:'4',profile:'bambuA1combo',cost:'12000',life:'3000',maint:'12',salv:'20',watts:'95'};
-const FRESH=['job','qty','h','m','g','hw','prep','oq']; // datos de cada trabajo: empiezan limpios en cada visita
+const DEF={job:'',biz:'',client:'',due:'',valid:'0',deposit:'0',qty:'1',h:'1',m:'0',g:'10',hw:'0',wage:'60',prep:'0',fail:'10',markup:'100',comm:'0',fee:'0',round:'0',oq:'',ship:'0',dmin:'0',disc:'0',roll:'400',rollg:'1000',kwh:'4',profile:'bambuA1combo',cost:'12000',life:'3000',maint:'12',salv:'20',watts:'95'};
+const FRESH=['job','qty','h','m','g','hw','prep','oq','client','due']; // datos de cada trabajo: empiezan limpios en cada visita
+const TEXT=['job','biz','client','due'];  // campos que no son números
+const MINE=['biz','valid','deposit'];     // datos del negocio: no se pierden al restaurar ni al cargar cotizaciones viejas
 const F={
   plate:[['qty','Piezas en la placa','','pzs'],['h','Horas','','h'],['m','Minutos','','min'],['g','Peso de la placa','','g'],['hw','Hardware por pieza','$','']],
   labor:[['wage','Tu hora de trabajo','$','/h'],['prep','Trabajo manual','','min'],['fail','Riesgo de fallo','','%'],['markup','Ganancia sobre costo','','%']],
   sale:[['comm','Comisión','','%'],['fee','Cargo fijo por venta','$','']],
+  quote:[['client','Cliente','','','text','Ej. Ana López'],['biz','Tu negocio','','','text','Ej. Taller 3D'],['due','Fecha de entrega','','','date'],['valid','Vigencia del precio','','días'],['deposit','Anticipo','','%']],
   order:[['oq','Piezas del pedido','','pzs'],['ship','Empaque y envío','$','/pedido'],['dmin','Descuento desde','','pzs'],['disc','Descuento','','%']],
   printer:[['cost','Precio','$',''],['life','Vida útil','','h'],['maint','Refacciones','','%'],['salv','Reventa','','%']],
   energy:[['roll','Precio del rollo','$',''],['rollg','Gramos por rollo','','g'],['kwh','Tarifa de luz','$','/kWh'],['watts','Consumo promedio','','W']]
 };
 const H={g:'Toda la cama, con soportes y purga.',hw:'Argolla, bolsita, tarjeta.',prep:'Por placa: laminar, armar, empacar. Se cobra tal cual, sin ganancia encima.',fail:'Solo sobre material, luz y desgaste.',markup:'',comm:'Mercado Libre, Etsy… se suma al precio.',fee:'Si la plataforma cobra un fijo por unidad.',kwh:'CFE Tarifa 1, bloque excedente. Revisa tu recibo.',maint:'Del precio, en boquillas, correas, PEI.',salv:'Lo que recuperas al venderla.',life:'Horas antes de un mantenimiento mayor.',
-  oq:'Vacío = las piezas de la placa.',ship:'Se cobra una vez y se reparte entre las piezas.',dmin:'0 = siempre.',disc:''};
+  oq:'Vacío = las piezas de la placa.',ship:'Se cobra una vez y se reparte entre las piezas.',dmin:'0 = siempre.',disc:'',biz:'Se recuerda en este dispositivo.',due:'',valid:'Contada desde hoy.',deposit:''};
 const LAYERS=[['Material','#ff6a13'],['Hardware','#ffb000'],['Empaque y envío','#a777e3'],['Mano de obra','#4c8df0'],['Luz y desgaste','#8b929b'],['Riesgo de fallo','#e5484d'],['Comisión','#e6dfcc'],['Ganancia','#2fbf71']];
 const $=id=>document.getElementById(id);
 const mx=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'});
@@ -270,18 +283,20 @@ function calc(s){
   const base=(cu-laborU)*(1+n(s.markup)/100)+laborU;
   const c=Math.min(n(s.comm),90)/100,fee=n(s.fee);
   const list=(base+fee)/(1-c),st=n(s.round);
-  const up=v=>st?Math.ceil(v/st-1e-9)*st:v;
+  const up=v=>st?Math.ceil(v/st-1e-9)*st:Math.round(v*100)/100; // a centavos, para que piezas × precio cuadre
   const dmin=Math.round(n(s.dmin)),dp=Math.min(n(s.disc),95)/100;
   const d=dp>0&&oq>=dmin?dp:0;
   const listR=up(list),price=up(list*(1-d));
   const commU=price*c+fee,profU=price-commU-cu;
   const minP=(cu+fee)/(1-c);
   const plates=Math.ceil(oq/q);
+  const total=price*oq;
+  const deposit=Math.round(total*Math.min(n(s.deposit),100))/100;
   return {q,oq,hrs,cpg,mat,elec,rate,mach,labor,hw,fail,cost,shipU,cu,base,c,fee,st,list,listR,d,dp,dmin,price,commU,profU,pr,life:n(s.life),minP,
-    maxD:list>0?Math.max(0,1-minP/list):0,plates,orderHrs:plates*hrs,total:price*oq,orderProfit:profU*oq,margin:price>0?profU/price:0};
+    maxD:list>0?Math.max(0,1-minP/list):0,plates,orderHrs:plates*hrs,total,deposit,rest:total-deposit,orderProfit:profU*oq,margin:price>0?profU/price:0};
 }
 
-const field=([k,l,pre,suf])=>`<label class="f" for="f-${k}"><span class="l">${l}</span><span class="in">${pre?`<b>${pre}</b>`:''}<input id="f-${k}" data-k="${k}" inputmode="decimal" autocomplete="off" spellcheck="false">${suf?`<i>${suf}</i>`:''}</span>${k in H?`<small id="h-${k}">${H[k]}</small>`:''}</label>`;
+const field=([k,l,pre,suf,type,ph])=>`<label class="f" for="f-${k}"><span class="l">${l}</span><span class="in">${pre?`<b>${pre}</b>`:''}<input id="f-${k}" data-k="${k}" ${type?`type="${type}"`:'inputmode="decimal"'}${ph?` placeholder="${ph}"`:''} autocomplete="off" spellcheck="false">${suf?`<i>${suf}</i>`:''}</span>${k in H?`<small id="h-${k}">${H[k]}</small>`:''}</label>`;
 for(const g in F)$('g-'+g).innerHTML=F[g].map(field).join('');
 $('g-sale').insertAdjacentHTML('beforeend',`<label class="f" for="f-round"><span class="l">Redondear precio</span><span class="in"><select id="f-round" data-k="round"><option value="0">Sin redondeo</option><option value="1">Al peso</option><option value="5">Múltiplo de $5</option><option value="10">Múltiplo de $10</option></select></span><small>Siempre hacia arriba.</small></label>`);
 $('prof').innerHTML=Object.entries(P).map(([k,p])=>`<button type="button" data-p="${k}">${p.label}</button>`).join('');
@@ -293,7 +308,7 @@ function fill(){document.querySelectorAll('[data-k]').forEach(el=>{el.value=S[el
 function update(){
   const r=calc(S),q=r.q;
   store.set('calc3d.v2',S);
-  document.querySelectorAll('input[data-k]').forEach(el=>{const k=el.dataset.k,v=el.value.trim();const bad=k!=='job'&&v!==''&&!(parseFloat(v.replace(',','.'))>=0);const need=['qty','rollg','life'].includes(k)&&!(n(v)>0);el.parentNode.classList.toggle('bad',bad||need)});
+  document.querySelectorAll('input[data-k]').forEach(el=>{const k=el.dataset.k,v=el.value.trim();const bad=!TEXT.includes(k)&&v!==''&&!(parseFloat(v.replace(',','.'))>=0);const need=['qty','rollg','life'].includes(k)&&!(n(v)>0);el.parentNode.classList.toggle('bad',bad||need)});
   const p=P[S.profile],adj=p&&PK.some(k=>n(S[k])!==p[k]);
   document.querySelectorAll('[data-p]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.p===S.profile);b.textContent=P[b.dataset.p].label+(b.dataset.p===S.profile&&adj?' (ajustada)':'')});
   $('pnote').hidden=!(p&&p.note);if(p&&p.note)$('pnote').textContent=p.note;
@@ -314,7 +329,7 @@ function update(){
   $('pu').className=r.profU<0?'n':'g';$('mg').className=r.profU<0?'n':'';
   // Aviso de pérdida
   let loss='';
-  if(r.profU<-.004){
+  if(r.profU<-.0051){
     loss=r.d>0
       ?`Con ${pc(r.d)} de descuento vendes por debajo del costo: pierdes ${fmt(-r.profU)} por pieza. Para no perder, el descuento debe ser de ${Math.floor(r.maxD*1000)/10}% o menos.`
       :`El precio no cubre el costo: pierdes ${fmt(-r.profU)} por pieza. Sube la ganancia sobre costo.`;
@@ -332,6 +347,11 @@ function update(){
   $('lt-m').textContent=fmt(r.minP);
   const hh=Math.floor(r.orderHrs),mm=Math.round((r.orderHrs-hh)*60);$('lt-h').textContent=`${hh} h ${mm} min`;
   $('mp').textContent=fmt(r.price);$('ms').textContent=`c/u · total ${fmt(r.total)}`;
+  // Mensaje para el cliente
+  $('msg').innerHTML=esc(quote()).replace(/^\*(.+)\*$/gm,'<b>$1</b>').replace(/^_(.+)_$/gm,'<i>$1</i>');
+  $('h-deposit').textContent=r.deposit>0?`${fmt(r.deposit)} para empezar.`:'Se calcula sobre el total.';
+  const due=dueDate(),now=new Date();now.setHours(0,0,0,0);
+  $('h-due').textContent=due&&due<now?'Ojo: esa fecha ya pasó.':`Imprimir el pedido toma ${hh} h ${mm} min.`;
   // Comparativa
   const rows=Object.entries(P).map(([k,pp])=>{const s2=k===S.profile?S:{...S,cost:pp.cost,life:pp.life,maint:pp.maint,salv:pp.salv,watts:pp.watts};return [k,pp.label,calc(s2)]});
   const best=rows.reduce((a,b)=>b[2].cu<a[2].cu?b:a);
@@ -350,7 +370,7 @@ function update(){
 function renderSaved(){
   const L=store.get('calc3d.saved')||[];
   $('sv-e').hidden=L.length>0;
-  $('sv').innerHTML=L.map((x,i)=>`<li><strong>${esc(x.name)}</strong><div><button type="button" data-load="${i}">Cargar</button><button type="button" data-del="${i}" aria-label="Borrar ${esc(x.name)}">Borrar</button></div><span>${esc(x.date)} · ${esc(x.qty)} pzs · ${esc(fmt(x.price))} c/u</span></li>`).join('');
+  $('sv').innerHTML=L.map((x,i)=>`<li><strong>${esc(x.name)}</strong><div><button type="button" data-load="${i}">Cargar</button><button type="button" data-del="${i}" aria-label="Borrar ${esc(x.name)}">Borrar</button></div><span>${x.client?esc(x.client)+' · ':''}${esc(x.date)} · ${esc(x.qty)} pzs · ${esc(fmt(x.price))} c/u</span></li>`).join('');
 }
 
 let tmo;
@@ -363,15 +383,26 @@ async function copy(t,btn){
 }
 
 // Cotización para el cliente: sin costos internos
+const day=(d,o)=>d.toLocaleDateString('es-MX',o);
+function dueDate(){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(S.due||'');return m?new Date(+m[1],m[2]-1,+m[3]):null}
 function quote(){
-  const r=calc(S),j=(S.job||'').trim()||'Cotización';
-  const L=[`*${j}*`,`${r.oq} ${pz(r.oq)} × ${fmt(r.price)} c/u`+(r.d>0?` (incluye ${pc(r.d)} de descuento)`:''),`*Total: ${fmt(r.total)}*`];
+  const r=calc(S),t=k=>(S[k]||'').trim(),L=[];
+  if(t('biz'))L.push(`*${t('biz')}*`);
+  if(t('client'))L.push(`Cotización para ${t('client')}`);
+  if(L.length)L.push('');
+  L.push(`*${t('job')||(t('client')?'Pedido':'Cotización')}*`,`${r.oq} ${pz(r.oq)} × ${fmt(r.price)} c/u`+(r.d>0?` (incluye ${pc(r.d)} de descuento)`:''),`*Total: ${fmt(r.total)}*`);
   if(!r.d&&r.dp>0&&r.dmin>r.oq)L.push(`_Desde ${r.dmin} piezas: ${pc(r.dp)} de descuento._`);
+  const E=[],due=dueDate(),dep=Math.min(n(S.deposit),100),v=Math.round(n(S.valid));
+  if(r.deposit>0)E.push(`Anticipo (${dep}%): ${fmt(r.deposit)}`);
+  if(r.deposit>0&&r.rest>0)E.push(`Resto al entregar: ${fmt(r.rest)}`);
+  if(due)E.push(`Entrega: ${day(due,{weekday:'long',day:'numeric',month:'long'})}`);
+  if(v>0){const d=new Date();d.setDate(d.getDate()+v);E.push(`Precio válido hasta el ${day(d,{day:'numeric',month:'long',year:'numeric'})}`)}
+  if(E.length)L.push('',...E);
   return L.join('\n');
 }
 
 function bind(){
-  const numeric=el=>el.matches&&el.matches('input[data-k]')&&el.dataset.k!=='job';
+  const numeric=el=>el.matches&&el.matches('input[data-k]')&&!TEXT.includes(el.dataset.k);
   document.addEventListener('input',e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;
     if(numeric(el)&&/^0+\d/.test(el.value))el.value=el.value.replace(/^0+(?=\d)/,''); // 05 -> 5
     S[k]=el.value;update()});
@@ -381,7 +412,7 @@ function bind(){
     const k=el.dataset.k;if(['oq','rollg','life'].includes(k))return;
     S[k]=el.value=k==='qty'?'1':'0';update()});
   $('prof').addEventListener('click',e=>{const k=e.target.dataset.p;if(!k)return;S.profile=k;PK.forEach(f=>S[f]=String(P[k][f]));fill();update()});
-  $('reset').onclick=()=>{const prev={...S};S={...DEF};fill();update();toast('Se restauraron los valores por defecto.',()=>{S=prev;fill();update()})};
+  $('reset').onclick=()=>{const prev={...S};S={...DEF};MINE.forEach(k=>S[k]=prev[k]);fill();update();toast('Se restauraron los valores por defecto.',()=>{S=prev;fill();update()})};
   $('c-wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(quote()),'_blank','noopener');
   $('c-cli').onclick=e=>copy(quote(),e.currentTarget);
   $('c-int').onclick=e=>{const r=calc(S),q=r.q;copy([
@@ -391,9 +422,9 @@ function bind(){
     `Placa: material ${fmt(r.mat)}, hardware ${fmt(r.hw)}, mano de obra ${fmt(r.labor)}, luz ${fmt(r.elec)}, desgaste ${fmt(r.mach)}, fallo ${fmt(r.fail)}`,
     `Empaque y envío c/u: ${fmt(r.shipU)} · Comisión c/u: ${fmt(r.commU)}`,
     `Pedido: ${r.plates} placas, total ${fmt(r.total)}, ganancia ${fmt(r.orderProfit)}`].join('\n'),e.currentTarget)};
-  $('save').onclick=()=>{const r=calc(S),L=store.get('calc3d.saved')||[];L.unshift({name:(S.job||'').trim()||'Sin nombre',date:new Date().toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}),qty:r.oq,price:r.price,state:{...S}});store.set('calc3d.saved',L.slice(0,40));renderSaved();toast('Cotización guardada.')};
+  $('save').onclick=()=>{const r=calc(S),L=store.get('calc3d.saved')||[];L.unshift({name:(S.job||'').trim()||'Sin nombre',client:(S.client||'').trim(),date:new Date().toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}),qty:r.oq,price:r.price,state:{...S}});store.set('calc3d.saved',L.slice(0,40));renderSaved();toast('Cotización guardada.')};
   $('sv').addEventListener('click',e=>{const L=store.get('calc3d.saved')||[],b=e.target;
-    if(b.dataset.load!=null){const x=L[+b.dataset.load];if(x){S={...DEF,...x.state};fill();update();$('res').scrollIntoView({behavior:'smooth',block:'start'})}}
+    if(b.dataset.load!=null){const x=L[+b.dataset.load];if(x){const mine={};MINE.forEach(k=>mine[k]=S[k]);S={...DEF,...mine,...x.state};fill();update();$('res').scrollIntoView({behavior:'smooth',block:'start'})}}
     if(b.dataset.del!=null){const i=+b.dataset.del,[gone]=L.splice(i,1);store.set('calc3d.saved',L);renderSaved();toast('Cotización borrada.',()=>{const M=store.get('calc3d.saved')||[];M.splice(i,0,gone);store.set('calc3d.saved',M);renderSaved()})}});
   $('mgo').onclick=()=>$('res').scrollIntoView({behavior:'smooth',block:'start'});
   const io=new IntersectionObserver(es=>{$('mini').style.display=es[0].isIntersecting?'none':'flex'});io.observe($('price'));
